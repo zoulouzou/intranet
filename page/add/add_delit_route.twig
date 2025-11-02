@@ -1,0 +1,114 @@
+{#
+  Le projet All in One est un produit Xelyos mis à disposition gratuitement
+  pour tous les serveurs de jeux Role Play. En échange nous vous demandons de
+  ne pas supprimer le ou les auteurs du projet.
+  Created by : Xelyos - Aros
+  Edited by :
+#}
+
+{# Ajout Delit Routier #}
+{% extends "_base.twig" %}
+
+{% block style %}
+<link rel="stylesheet" type="text/css" href="/assets/styles/global/division_image.css">
+{% endblock %}
+
+{% block description %}Ajout Délit Routier{% endblock %}
+
+{% block key %}Ajout Délit Routier{% endblock %}
+
+{% block title %}Ajout Délit Routier{% endblock %}
+
+{% block main %}
+<section class="contenu">
+  <h1>Ajout Délit Routier</h1>
+
+  <form class="connexion" action="/insert/routier" method="POST">
+
+    <!-- v2.0.0 -->
+    {% set __add = true %}
+    {% set __nbdelit = true %}
+
+    <!-- Division des parties -->
+    <section class="div_content_photo">
+      <section class="part_add">
+        <div>
+          <label>Conducteur :</label>
+          <select id="personne_type" name="casier_owner" onchange="affiche_photo_personne();">
+            {% for personne in personnes %}
+              <option value="{{ personne.id }}">{{ personne.nom }} {{ personne.prenom }}</option>
+            {% else %}
+              {% set __add = false %}
+              <option>Aucun conducteur recensé</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label>Véhicule :</label>
+          <select id="car_type" name="vehicule_delit" onchange="affiche_photo_plaque();">
+            {% for voiture in voitures %}
+              <option value="{{ voiture.v_id }}">{{ voiture.plaque|upper }} - {{ voiture.nom }}</option>
+            {% else %}
+              {% set __add = false %}
+              <option>Aucun véhicule recensé</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        {% for i in 1..50 %}
+        <div id="saisie_route_{{ i }}">
+          <label>Délit :</label>
+          <select id="route_value_{{ i }}" name="delit_name" onchange="affiche_suite('saisie_route_{{ i }}', 'route_value_{{ i }}', 'saisie_route_{{ i + 1 }}');">
+            <option value="NULL">Sélectionner un délit</option>
+            {% for route in routes %}
+              <option value="{{ route.id }}">{{ route.intitule }} - {{ route.amende|number_format(2, ',', ' ') }} $</option>
+            {% else %}
+              {% set __nbdelit = false %}
+              <option>Aucun délit déclaré</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+
+        <div>
+          <label>Rapport :</label>
+          <textarea id="route_rapport" name="rapport" placeholder="Insérer un éventuelle rapport"></textarea>
+        </div>
+      </section>
+
+      <section class="part_img">
+        <div>
+          <img class="round_profil" id="image_civil" src="/assets/img/identite/temp.png" alt="Photo Inconnu">
+        </div>
+
+        <div>
+          <img id="image_voiture" src="/assets/img/vehicule/9f.png" alt="Image 9f">
+        </div>
+      </section>
+    </section>
+
+    {% if _agent.ajouter != 0 and __add and __nbdelit %}
+    <div class="btn">
+      <button class="form_button" type="submit" name="button" onclick="AddRoute();">Enregistrer</button>
+    </div>
+    {% endif %}
+  </form>
+
+</section>
+{% endblock %}
+
+{% block script %}
+<script src="/assets/script/event_saisie.js"></script>
+<script type="text/javascript">
+  affiche_photo_plaque();
+  affiche_photo_personne();
+
+  for (var i = 2; i <= 50; i++) {
+    let element = document.getElementById(`saisie_route_${i}`);
+    if (element) {
+      element.style.display = "none";
+    }
+  }
+</script>
+{% endblock %}
